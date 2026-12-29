@@ -1,4 +1,6 @@
-# BiCap iOS (`iOS_IMAGE_CAPTION` / `bicap-ios`)
+# BiCap iOS (`bicap-ios`)
+
+[![iOS CI](https://github.com/DoDucDat642004/bicap-ios/actions/workflows/ios.yml/badge.svg)](https://github.com/DoDucDat642004/bicap-ios/actions/workflows/ios.yml)
 
 Native SwiftUI iOS 16+ client and reusable `BiCapCore` Swift package for **SwinV2-BiCap V6.3**, combining FastAPI v1 online captioning with on-device 5-graph Apple Core ML (`MLProgram`) offline inference, camera/Photos input, and bilingual `AVSpeechSynthesizer` playback.
 
@@ -48,4 +50,4 @@ bash scripts/online-server.sh --check-lan auto 192.168.1.45
 
 `scripts/online-server.sh` resolves the core deployment directory from `$BICAP_DEPLOYMENT`, sibling `../bicap-image-captioning/deployment`, or sibling `../Image-Caption-EN-VN/deployment` automatically.
 
-Export and diagnose Core ML bundles using `deployment/export_ios_bundle.py` and `deployment/diagnose_coreml.py` in [Image-Caption-EN-VN](https://github.com/DoDucDat642004/Image-Caption-EN-VN) (`bicap-image-captioning`), then follow the full checklist in [docs/DEVICE-ACCEPTANCE.md](docs/DEVICE-ACCEPTANCE.md).
+Export and diagnose Core ML bundles using `deployment/export_ios_bundle.py` and `deployment/diagnose_coreml.py` in [bicap-image-captioning](https://github.com/DoDucDat642004/bicap-image-captioning), then follow the full checklist in [docs/DEVICE-ACCEPTANCE.md](docs/DEVICE-ACCEPTANCE.md).
