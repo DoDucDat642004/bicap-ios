@@ -1,0 +1,30 @@
+name: iOS
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          swift --version
+          xcodebuild -version
+      - name: Core unit tests (model-free)
+        run: swift test -j 2
+      - name: Build unsigned iPhoneOS app
+        run: |
+          xcodebuild -quiet -project BiCap.xcodeproj -scheme BiCap \
+            -configuration Debug -destination 'generic/platform=iOS' \
+            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO -jobs 2 build
