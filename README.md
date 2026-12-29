@@ -12,19 +12,36 @@ Native SwiftUI iOS 16+ client and reusable `BiCapCore` Swift package for **SwinV
 
 ## Build & Host Swift Tests
 
-`BiCapCoreTests` (`10/10` tests) supports both **Xcode `XCTest`** and standalone **macOS Command Line Tools (`Swift Testing`)**, so `swift test` runs out of the box even without opening Xcode. For iOS app builds on device or unsigned iPhoneOS ARM64 verification, install full `Xcode.app`:
+The `BiCapCoreTests` suite supports both **Xcode `XCTest`** and standalone **macOS Command Line Tools (`Swift Testing`)**, so `swift test` runs out of the box even without opening Xcode. For iOS app builds on device or unsigned iPhoneOS ARM64 verification, install full `Xcode.app`:
 
 ```sh
 xcodebuild -project BiCap.xcodeproj -scheme BiCap -configuration Debug -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
-Run the `BiCapCore` Swift test suite (including optional real Core ML bundle and live HTTP parity tests when environment paths are set):
+From the repository root, run the seven host tests that need no model or server. Three integration tests are skipped unless their inputs are configured.
 
 ```sh
-export BICAP_ANDROID_FIXTURE="$HOME/GitHub-Workspace/repositories/Image-Caption-EN-VN/deployment/models/onnx_scst_v63_android"
-export BICAP_IOS_BUNDLE="$HOME/GitHub-Workspace/repositories/Image-Caption-EN-VN/deployment/models/coreml_scst_v63_ios_fp32"
 swift test -j 2
 ```
+
+For the tokenizer, raster and Core ML tests, export the bundles first in [bicap-image-captioning](https://github.com/DoDucDat642004/bicap-image-captioning). The example assumes sibling clones. Set `BICAP_DEPLOYMENT` to the absolute deployment directory for a different layout.
+
+```sh
+deployment="${BICAP_DEPLOYMENT:-$PWD/../bicap-image-captioning/deployment}"
+export BICAP_ANDROID_FIXTURE="$deployment/models/onnx_scst_v63_android"
+export BICAP_IOS_BUNDLE="$deployment/models/coreml_scst_v63_ios_fp32"
+swift test -j 2
+```
+
+To exercise the live API, run `bash scripts/online-server.sh --loopback` in a separate terminal from the iOS root. Use the same deployment directory and prepare the PyTorch checkpoint first. In the terminal with the bundle variables above, run
+
+~~~sh
+export BICAP_LIVE_ENDPOINT="http://127.0.0.1:8000/caption"
+export BICAP_LIVE_IMAGE="$BICAP_ANDROID_FIXTURE/fixtures/fixture-00.png"
+swift test -j 2
+~~~
+
+The [live test](Tests/BiCapCoreTests/CoreTests.swift) checks both English and Vietnamese against the first Android fixture when configured. Stop the local server with Ctrl+C. Host tests do not measure iPhone latency or memory use.
 
 ## Physical iPhone & Peer-Locked LAN Preflight
 
