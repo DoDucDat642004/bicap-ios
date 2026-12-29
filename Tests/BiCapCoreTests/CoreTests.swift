@@ -113,6 +113,24 @@ enum BiCapTestSuite {
         try checkThrows { _ = try ModelBundle.safeFile(root, "/etc/passwd") }
     }
 
+    static func graphManifestPaths() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString).resolvingSymlinksInPath()
+        let folder = root.appendingPathComponent("vision.mlpackage/Data")
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: root) }
+
+        let entry = "vision.mlpackage/Data/weights.bin"
+        let file = root.appendingPathComponent(entry)
+        try Data([1]).write(to: file)
+        let hashes = [entry: try ModelBundle.digest(file)]
+        try ModelBundle.validateGraphFiles(root, graph: "vision", hashes: hashes)
+        try checkThrows { try ModelBundle.validateGraphFiles(root, graph: "vision", hashes: [:]) }
+        let link = folder.appendingPathComponent("alias.bin")
+        try fm.createSymbolicLink(at: link, withDestinationURL: file)
+        try checkThrows { try ModelBundle.validateGraphFiles(root, graph: "vision", hashes: hashes) }
+    }
+
     static func supersededBundleCleanup() throws {
         let parent = FileManager.default.temporaryDirectory.appendingPathComponent("bicap-purge-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
@@ -208,6 +226,7 @@ final class CoreTests: XCTestCase {
     func testByteFallback() throws { try BiCapTestSuite.byteFallback() }
     func testBeamAndCacheOrder() throws { try BiCapTestSuite.beamAndCacheOrder() }
     func testPathTraversalFails() throws { try BiCapTestSuite.pathTraversalFails() }
+    func testGraphManifestPaths() throws { try BiCapTestSuite.graphManifestPaths() }
     func testSupersededBundleCleanup() throws { try BiCapTestSuite.supersededBundleCleanup() }
     func testRealTokenizerAndRaster() throws {
         if !(try BiCapTestSuite.realTokenizerAndRaster()) {
@@ -235,6 +254,7 @@ struct CoreTests {
     @Test func testByteFallback() throws { try BiCapTestSuite.byteFallback() }
     @Test func testBeamAndCacheOrder() throws { try BiCapTestSuite.beamAndCacheOrder() }
     @Test func testPathTraversalFails() throws { try BiCapTestSuite.pathTraversalFails() }
+    @Test func testGraphManifestPaths() throws { try BiCapTestSuite.graphManifestPaths() }
     @Test func testSupersededBundleCleanup() throws { try BiCapTestSuite.supersededBundleCleanup() }
     @Test(.enabled(if: ProcessInfo.processInfo.environment["BICAP_ANDROID_FIXTURE"] != nil))
     func testRealTokenizerAndRaster() throws {

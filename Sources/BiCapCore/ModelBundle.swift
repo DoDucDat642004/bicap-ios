@@ -97,18 +97,7 @@ struct ModelBundle {
         for graph in spec.graphs.keys {
             let name = graph + ".mlpackage/Manifest.json"
             guard hashes[name] != nil else { throw CaptionFailure.incompatible("missing " + graph) }
-            let path = root.appendingPathComponent(graph + ".mlpackage")
-            guard let iterator = FileManager.default.enumerator(at: path, includingPropertiesForKeys: [.isRegularFileKey,.isSymbolicLinkKey]) else {
-                throw CaptionFailure.incompatible("model directory")
-            }
-            for case let file as URL in iterator {
-                let values = try file.resourceValues(forKeys: [.isRegularFileKey,.isSymbolicLinkKey])
-                guard values.isSymbolicLink != true else { throw CaptionFailure.incompatible("model symlink") }
-                if values.isRegularFile == true {
-                    let relative = String(file.path.dropFirst(root.path.count+1))
-                    guard hashes[relative] != nil else { throw CaptionFailure.incompatible("unlisted model file") }
-                }
-            }
+            try validateGraphFiles(root, graph: graph, hashes: hashes)
         }
         let tokenizer = try JSONDecoder().decode(SentencePiece.self, from: Data(contentsOf: safeFile(root, "tokenizer_contract.json")))
         guard tokenizer.tokenizer_sha256 == hashes["tokenizer.model"],
@@ -129,6 +118,25 @@ struct ModelBundle {
         let fingerprint = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         return ModelBundle(root: root, fingerprint: fingerprint, spec: spec, tokenizer: tokenizer,
                            contract: contract, visionBytes: vision, listedFiles: hashes.keys.sorted())
+    }
+
+    static func validateGraphFiles(_ root: URL, graph: String, hashes: [String: String]) throws {
+        let path = root.appendingPathComponent(graph + ".mlpackage")
+        guard let iterator = FileManager.default.enumerator(at: path, includingPropertiesForKeys: [.isRegularFileKey,.isSymbolicLinkKey]) else {
+            throw CaptionFailure.incompatible("model directory")
+        }
+        for case let file as URL in iterator {
+            let values = try file.resourceValues(forKeys: [.isRegularFileKey,.isSymbolicLinkKey])
+            guard values.isSymbolicLink != true else { throw CaptionFailure.incompatible("model symlink") }
+            if values.isRegularFile == true {
+                // Foundation can enumerate /var paths as /private/var on macOS.
+                let prefix = root.path + "/"
+                let canonical = file.resolvingSymlinksInPath().path
+                guard canonical.hasPrefix(prefix) else { throw CaptionFailure.incompatible("file outside bundle") }
+                let relative = String(canonical.dropFirst(prefix.count))
+                guard hashes[relative] != nil else { throw CaptionFailure.incompatible("unlisted model file") }
+            }
+        }
     }
 
     static func safeFile(_ root: URL, _ relative: String) throws -> URL {

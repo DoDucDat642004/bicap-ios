@@ -8,7 +8,7 @@ Native SwiftUI iOS 16+ client and reusable `BiCapCore` Swift package for **SwinV
 
 - **Online Mode**: Connects to an HTTPS FastAPI `/caption` endpoint (or an RFC1918 peer-locked private-LAN development server in Debug builds), reporting both server inference time and total app-side round-trip latency with cancellation support.
 - **Offline-Only Mode (`BiCapCore`)**: Imports a SHA-256-verified Core ML package into private app storage (excluded from iCloud backup, automatically purging superseded UUID bundle imports), caches compiled `.mlmodelc` graphs under `Application Support/BiCapCompiled/<fingerprint>`, and executes Pillow-compatible `384×384` bicubic RGB preprocessing (`Raster.swift`), staged Core ML execution (`CoreMLRunner.swift`), KV-cached beam search (`BeamSearch.swift`), and decode-only SentencePiece (`SentencePiece.swift`) with zero network fallback.
-- **iPhone XS Max (A12) Precision Gate**: FP32 (`1.668 GiB`) passes all `10/10` Mac host Swift tests (`0.0` raster error, `0.0002951622` vision max abs error, exact EN/VI captions) but is guarded by `os_proc_available_memory` on low-RAM devices. Full FP16, mixed `linear_conv` FP16, and W8A32 INT8 exceeded the `0.02` vision tolerance and remain unapproved—use **Online** mode (supporting both `/caption` and reverse-proxy `/<prefix>/caption` endpoints) on iPhone XS Max until a compact candidate clears both host and device gates.
+- **iPhone XS Max (A12) Precision Gate**: FP32 (`1.668 GB`) passes all 11 Mac host Swift tests (`0.0` raster error, `0.0002951622` vision max abs error, exact EN/VI captions) but is guarded by `os_proc_available_memory` on low-RAM devices. Full FP16, mixed `linear_conv` FP16, and W8A32 INT8 exceeded the `0.02` vision tolerance and remain unapproved—use **Online** mode (supporting both `/caption` and reverse-proxy `/<prefix>/caption` endpoints) on iPhone XS Max until a compact candidate clears both host and device gates.
 
 ## Build & Host Swift Tests
 
@@ -18,7 +18,7 @@ The `BiCapCoreTests` suite supports both **Xcode `XCTest`** and standalone **mac
 xcodebuild -project BiCap.xcodeproj -scheme BiCap -configuration Debug -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
-From the repository root, run the seven host tests that need no model or server. Three integration tests are skipped unless their inputs are configured.
+From the repository root, run the eight host tests that need no model or server. Three integration tests are skipped unless their inputs are configured.
 
 ```sh
 swift test -j 2
