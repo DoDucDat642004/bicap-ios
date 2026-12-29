@@ -250,7 +250,8 @@ public actor OfflineCaptionService: CaptionService {
         guard let siblings = try? FileManager.default.contentsOfDirectory(at: parent, includingPropertiesForKeys: nil) else {
             return
         }
-        for sibling in siblings where sibling.standardizedFileURL != destination.standardizedFileURL
+        let keptPath = destination.resolvingSymlinksInPath().path
+        for sibling in siblings where sibling.resolvingSymlinksInPath().path != keptPath
             && UUID(uuidString: sibling.lastPathComponent) != nil {
             try? FileManager.default.removeItem(at: sibling)
         }
