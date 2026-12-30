@@ -9,3 +9,7 @@ xcuserdata/
 ModelBundles/
 *.ipa
 *.xcarchive
+
+# Python gate cache
+__pycache__/
+*.py[cod]
